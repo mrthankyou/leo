@@ -73,6 +73,18 @@ impl leo_ast::AstReconstructor for OptionLoweringVisitor<'_> {
         )
     }
 
+    fn reconstruct_future_type(&mut self, input: FutureType) -> (TypeKind, Self::AdditionalOutput) {
+        // A Final's inputs are the values its final block captures, with the types they have in
+        // the program that produced it. Lower them in that program, so their optional wrappers are
+        // the ones in its own lowered signature, even when the Final is held by another program.
+        let producer = input.location.as_ref().map_or(self.program, |location| location.program);
+        let current = std::mem::replace(&mut self.program, producer);
+        let inputs = input.inputs.into_iter().map(|input| self.reconstruct_type(input).0).collect();
+        self.program = current;
+
+        (TypeKind::Future(FutureType { inputs, ..input }), Default::default())
+    }
+
     /* Expressions */
     fn reconstruct_expression(
         &mut self,
