@@ -1,0 +1,66 @@
+program nested_return.aleo;
+
+mapping m:
+    key as u8.public;
+    value as u8.public;
+
+function e0:
+    input r0 as u8.private;
+    async e0 r0 into r1;
+    output r1 as nested_return.aleo/e0.future;
+
+finalize e0:
+    input r0 as u8.public;
+    gt r0 1u8 into r1;
+    gt r0 2u8 into r2;
+    and r1 r2 into r3;
+    gt r0 3u8 into r4;
+    and r3 r4 into r5;
+    branch.eq r5 false to end_then_0_0;
+    branch.eq true true to end_otherwise_0_1;
+    position end_then_0_0;
+    set r0 into m[1u8];
+    set r0 into m[2u8];
+    set r0 into m[3u8];
+    set r0 into m[4u8];
+    set r0 into m[5u8];
+    set r0 into m[6u8];
+    set r0 into m[7u8];
+    set r0 into m[8u8];
+    set r0 into m[9u8];
+    set r0 into m[10u8];
+    set r0 into m[11u8];
+    position end_otherwise_0_1;
+
+constructor:
+    assert.eq edition 0u16;
+verified: true
+status: accepted
+{
+  "transitions": [
+    {
+      "id": "au1tjjklmelnr8f08tzfzmq0kp974ldzzkfc4n9f2c6l6mh6k9xdvps0m2xkq",
+      "program": "nested_return.aleo",
+      "function": "e0",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "1189231707752121010568927709499191442220725036196098480558553988820283819929field",
+          "value": "ciphertext1qyqwnhkk8ltguphatdq0kla35ztcr33mskts9frqjadrh4dqm3t8zqgkzav6u"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "7321234078629580396967683314373784998242950973409286915546872412746925596734field",
+          "value": "{\n  program_id: nested_return.aleo,\n  function_name: e0,\n  arguments: [\n    3u8\n  ]\n}"
+        }
+      ],
+      "tpk": "59517101639069244690218806718172759817774084448733030979634609300207556343group",
+      "tcm": "3439287105411081472002244584104526469221102650797619533190690523741340896533field",
+      "scm": "1816974850713937437026517823493448391070390307098007095178907976258948759676field"
+    }
+  ],
+  "global_state_root": "sr1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gk0xu"
+}
+
