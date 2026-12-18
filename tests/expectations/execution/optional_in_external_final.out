@@ -1,0 +1,210 @@
+program optfinal_callee.aleo;
+
+struct P:
+    x as u8;
+    y as u8;
+
+struct Optional__3aph2JMPtnA:
+    is_some as boolean;
+    val as u8;
+
+struct Optional__GA89MqZgvhJ:
+    is_some as boolean;
+    val as P;
+
+mapping m:
+    key as u8.public;
+    value as u8.public;
+
+function put:
+    input r0 as u8.private;
+    input r1 as boolean.private;
+    ternary r1 r0 0u8 into r2;
+    cast r1 r2 into r3 as Optional__3aph2JMPtnA;
+    cast 0u8 0u8 into r4 as P;
+    cast r0 r0 into r5 as P;
+    ternary r1 r5.x r4.x into r6;
+    ternary r1 r5.y r4.y into r7;
+    cast r6 r7 into r8 as P;
+    cast r1 r8 into r9 as Optional__GA89MqZgvhJ;
+    cast false 0u8 into r10 as Optional__3aph2JMPtnA;
+    cast r3 r10 into r11 as [Optional__3aph2JMPtnA; 2u32];
+    async put r0 r3 r9 r11 into r12;
+    output r12 as optfinal_callee.aleo/put.future;
+
+finalize put:
+    input r0 as u8.public;
+    input r1 as Optional__3aph2JMPtnA.public;
+    input r2 as Optional__GA89MqZgvhJ.public;
+    input r3 as [Optional__3aph2JMPtnA; 2u32].public;
+    ternary r1.is_some r1.val 100u8 into r4;
+    ternary r2.is_some r2.val.x 1u8 into r5;
+    ternary r2.is_some r2.val.y 1u8 into r6;
+    cast r5 r6 into r7 as P;
+    add r4 r7.x into r8;
+    ternary r3[1u32].is_some r3[1u32].val 7u8 into r9;
+    add r8 r9 into r10;
+    set r10 into m[r0];
+
+constructor:
+    assert.eq edition 0u16;
+// --- Next Program --- //
+import optfinal_callee.aleo;
+program optfinal_caller.aleo;
+
+struct Optional__3aph2JMPtnA:
+    is_some as boolean;
+    val as u8;
+
+mapping seen:
+    key as u8.public;
+    value as u8.public;
+
+function e0:
+    input r0 as u8.private;
+    input r1 as boolean.private;
+    cast true r0 into r2 as Optional__3aph2JMPtnA;
+    call optfinal_callee.aleo/put r0 r1 into r3;
+    async e0 r3 r1 r0 r2 into r4;
+    output r4 as optfinal_caller.aleo/e0.future;
+
+finalize e0:
+    input r0 as optfinal_callee.aleo/put.future;
+    input r1 as boolean.public;
+    input r2 as u8.public;
+    input r3 as Optional__3aph2JMPtnA.public;
+    await r0;
+    add r2 r2 into r4;
+    add r4 7u8 into r5;
+    ternary r1 r5 108u8 into r6;
+    get optfinal_callee.aleo/m[r2] into r7;
+    assert.eq r7 r6;
+    assert.eq r3.is_some true;
+    set r3.val into seen[r2];
+
+constructor:
+    assert.eq edition 0u16;
+verified: true
+status: accepted
+{
+  "transitions": [
+    {
+      "id": "au1pm368yxsn54xrrhgm2dszex078ajcj2v7ctld55s6hx9k5zpruysfw0mrr",
+      "program": "optfinal_callee.aleo",
+      "function": "put",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "1871908800658556497741103393057566446583010120103804140743103938836706596266field",
+          "value": "ciphertext1qyqf9lq0gppzemj57800hk4w46jeqtzy5dv08mpgarq7rfpe70yuwqgwt60zh"
+        },
+        {
+          "type": "private",
+          "id": "3900528362040972527087911755172467128596602469379366885156125825305735630760field",
+          "value": "ciphertext1qyq9nqgkq4g89ejxxfgvrzd50qzd457uzrexs7tnlxta3au0tprxvzcx3le5n"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "3533256616671034105028328240351637855747368314486436207267594148531483757663field",
+          "value": "{\n  program_id: optfinal_callee.aleo,\n  function_name: put,\n  arguments: [\n    3u8,\n    {\n  is_some: true,\n  val: 3u8\n},\n    {\n  is_some: true,\n  val: {\n    x: 3u8,\n    y: 3u8\n  }\n},\n    [\n  {\n    is_some: true,\n    val: 3u8\n  },\n  {\n    is_some: false,\n    val: 0u8\n  }\n]\n  ]\n}"
+        }
+      ],
+      "tpk": "1609290912002608773020946276845460667325115738873894014348448326892956366148group",
+      "tcm": "4992767101237016177721451023669308961363154863162462680574288935522336043412field",
+      "scm": "7473951525490561254990631822515526281415762788185587230110351869701223720015field"
+    },
+    {
+      "id": "au1xa087smn7gnjqs2mhy4pzwa8maphsngz8dnzx80tqv5tvvt4zvys0xhxfg",
+      "program": "optfinal_caller.aleo",
+      "function": "e0",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "475570061091068193972318992862771412601798142681662919854970076434420671418field",
+          "value": "ciphertext1qyqqqwzjnf9x67jxszlevnv5x97aq0d8suv4kccrlptxrrdp5ydewqgepc0a0"
+        },
+        {
+          "type": "private",
+          "id": "2315773780271707655665538457016715504311005863983147313470101269144902545288field",
+          "value": "ciphertext1qyqp7tr4nyhxc3lrygajwruhtayvqqavjmy8aw8tk7e59fm78h835ygtd8hx9"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "1325804712645596793755893603201593977207330687864117952397868446987082515351field",
+          "value": "{\n  program_id: optfinal_caller.aleo,\n  function_name: e0,\n  arguments: [\n    {\n      program_id: optfinal_callee.aleo,\n      function_name: put,\n      arguments: [\n        3u8,\n        {\n  is_some: true,\n  val: 3u8\n},\n        {\n  is_some: true,\n  val: {\n    x: 3u8,\n    y: 3u8\n  }\n},\n        [\n  {\n    is_some: true,\n    val: 3u8\n  },\n  {\n    is_some: false,\n    val: 0u8\n  }\n]\n      ]\n    },\n    true,\n    3u8,\n    {\n  is_some: true,\n  val: 3u8\n}\n  ]\n}"
+        }
+      ],
+      "tpk": "2753374030312161871450361392031928722826287503339781494984117079966387459367group",
+      "tcm": "6809153655920260121602585521825097414660559397692049432875352307494719388413field",
+      "scm": "7473951525490561254990631822515526281415762788185587230110351869701223720015field"
+    }
+  ],
+  "global_state_root": "sr1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gk0xu"
+}
+
+verified: true
+status: accepted
+{
+  "transitions": [
+    {
+      "id": "au13s29manj7r2d9yd5uycpzr5h0nr3rtngddpge5wa0kzvvl54u58q3xg5cj",
+      "program": "optfinal_callee.aleo",
+      "function": "put",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "1499445240766820257161353632733172775595775671213662914094548478551895079915field",
+          "value": "ciphertext1qyqgc6c73r9n6nymlhtghw42uwe69q0adtgxr3f2rskka2g5x9ymqpg000ccp"
+        },
+        {
+          "type": "private",
+          "id": "6676238394972223992556841786359910703791628732009905554776735327903806486122field",
+          "value": "ciphertext1qyqrvf37qjpn3v0sdq68wmzly08kjefaeddd7c8myj79u89m9sy8vzgppeqnr"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "3225025700854320856056564970528797819642826430199096499421936280028431905314field",
+          "value": "{\n  program_id: optfinal_callee.aleo,\n  function_name: put,\n  arguments: [\n    4u8,\n    {\n  is_some: false,\n  val: 0u8\n},\n    {\n  is_some: false,\n  val: {\n    x: 0u8,\n    y: 0u8\n  }\n},\n    [\n  {\n    is_some: false,\n    val: 0u8\n  },\n  {\n    is_some: false,\n    val: 0u8\n  }\n]\n  ]\n}"
+        }
+      ],
+      "tpk": "5125459269120750738270159755636072949833660741666462261705709441029745778823group",
+      "tcm": "115541554357539802000275606673601317941475751175284142287703965720255819646field",
+      "scm": "5370469273829144508805751149315482906871503310645405798391545449408782233446field"
+    },
+    {
+      "id": "au1g2flp4snaezw82yjhmarshe00s8tctcjngu7pm34c6hgmpfnpvgqxtu6av",
+      "program": "optfinal_caller.aleo",
+      "function": "e0",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "2080069932179765531880107980697347779642932008663504276571035823324860464341field",
+          "value": "ciphertext1qyq2e90qt7mkuwz3laur5csrap9hssgfkdqgk9xr4rxf0wmgmfa0sqql6az55"
+        },
+        {
+          "type": "private",
+          "id": "5094720387669066596537031376485955116566571601937063594361176451764127690045field",
+          "value": "ciphertext1qyqqkgus5mfdzvtvczpd5fwesr40w5638w6axyd6e63dty595yqruzc9f2c7s"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "8168079953418179782417259820390299869415958552099089739377741583075258176614field",
+          "value": "{\n  program_id: optfinal_caller.aleo,\n  function_name: e0,\n  arguments: [\n    {\n      program_id: optfinal_callee.aleo,\n      function_name: put,\n      arguments: [\n        4u8,\n        {\n  is_some: false,\n  val: 0u8\n},\n        {\n  is_some: false,\n  val: {\n    x: 0u8,\n    y: 0u8\n  }\n},\n        [\n  {\n    is_some: false,\n    val: 0u8\n  },\n  {\n    is_some: false,\n    val: 0u8\n  }\n]\n      ]\n    },\n    false,\n    4u8,\n    {\n  is_some: true,\n  val: 4u8\n}\n  ]\n}"
+        }
+      ],
+      "tpk": "789770717831599564714991648052354773986823660818291815634627404001583047552group",
+      "tcm": "3538186387192713931437096468271593375872372449929395252153783611737422176848field",
+      "scm": "5370469273829144508805751149315482906871503310645405798391545449408782233446field"
+    }
+  ],
+  "global_state_root": "sr1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gk0xu"
+}
+
