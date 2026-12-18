@@ -1,0 +1,204 @@
+program nested_return_paths.aleo;
+
+mapping m:
+    key as u8.public;
+    value as u8.public;
+
+function e0:
+    input r0 as u8.private;
+    async e0 r0 into r1;
+    output r1 as nested_return_paths.aleo/e0.future;
+
+finalize e0:
+    input r0 as u8.public;
+    gt r0 1u8 into r1;
+    gt r0 2u8 into r2;
+    and r1 r2 into r3;
+    gt r0 3u8 into r4;
+    and r3 r4 into r5;
+    branch.eq r5 false to end_then_0_0;
+    is.eq r0 9u8 into r6;
+    branch.eq r6 false to end_then_1_2;
+    set r0 into m[100u8];
+    add r0 1u8 into r7;
+    is.neq r0 9u8 into r8;
+    and r4 r8 into r9;
+    ternary r6 8u8 r7 into r10;
+    ternary r9 7u8 r10 into r11;
+    assert.eq 8u8 r11;
+    set 8u8 into m[r0];
+    branch.eq true true to end_otherwise_1_3;
+    position end_then_1_2;
+    add r0 1u8 into r12;
+    is.neq r0 9u8 into r13;
+    and r4 r13 into r14;
+    ternary r6 8u8 r12 into r15;
+    ternary r14 7u8 r15 into r16;
+    assert.eq 7u8 r16;
+    set 7u8 into m[r0];
+    position end_otherwise_1_3;
+    branch.eq true true to end_otherwise_0_1;
+    position end_then_0_0;
+    set r0 into m[101u8];
+    add r0 1u8 into r17;
+    is.neq r0 9u8 into r18;
+    and r4 r18 into r19;
+    is.eq r0 9u8 into r20;
+    ternary r20 8u8 r17 into r21;
+    ternary r19 7u8 r21 into r22;
+    assert.eq r17 r22;
+    set r17 into m[r0];
+    position end_otherwise_0_1;
+
+constructor:
+    assert.eq edition 0u16;
+verified: true
+status: accepted
+{
+  "transitions": [
+    {
+      "id": "au1sjm9cfmav59uez8sykwll5xt9d7k6g27vv0mmmscxzsgkfg7uupqu43zf5",
+      "program": "nested_return_paths.aleo",
+      "function": "e0",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "6500463454881871055791173048812535787539229418364287763015669983406528538138field",
+          "value": "ciphertext1qyqfcghyfp5jytgr3uzsp94azfl27wxlwd2gvvd9fzgtngcva085wqgdyc387"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "511575500375085066836708131926248961641524051217817354875208084231829905589field",
+          "value": "{\n  program_id: nested_return_paths.aleo,\n  function_name: e0,\n  arguments: [\n    0u8\n  ]\n}"
+        }
+      ],
+      "tpk": "59517101639069244690218806718172759817774084448733030979634609300207556343group",
+      "tcm": "3439287105411081472002244584104526469221102650797619533190690523741340896533field",
+      "scm": "1816974850713937437026517823493448391070390307098007095178907976258948759676field"
+    }
+  ],
+  "global_state_root": "sr1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gk0xu"
+}
+
+verified: true
+status: accepted
+{
+  "transitions": [
+    {
+      "id": "au10ekl9esgr4jcuj5qget5sn8uyvyr2wnhn6jqhr7erd3367xevuxsqflfe4",
+      "program": "nested_return_paths.aleo",
+      "function": "e0",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "3902721557827034455883056384062590925542923560285893291298385838917660649846field",
+          "value": "ciphertext1qyqy3vs6rg5fyzchqxvqzgqyvgfxfupasp70rxu3ymq6skv2hcrsupcafjpfe"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "4290851721543500820744788115296941807629833730284722742148726231391389671024field",
+          "value": "{\n  program_id: nested_return_paths.aleo,\n  function_name: e0,\n  arguments: [\n    2u8\n  ]\n}"
+        }
+      ],
+      "tpk": "2753374030312161871450361392031928722826287503339781494984117079966387459367group",
+      "tcm": "6809153655920260121602585521825097414660559397692049432875352307494719388413field",
+      "scm": "7473951525490561254990631822515526281415762788185587230110351869701223720015field"
+    }
+  ],
+  "global_state_root": "sr1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gk0xu"
+}
+
+verified: true
+status: accepted
+{
+  "transitions": [
+    {
+      "id": "au1ue6ssttqz0aa7gghku50aqday2nrxts5w5lsm693g0h2wyvkfq8qz0gpv4",
+      "program": "nested_return_paths.aleo",
+      "function": "e0",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "4291847047301640857096259783996104380597621092206383462413591714490065332395field",
+          "value": "ciphertext1qyqyz09j7s5a8dpf3rwyzjqlcjhc02yxta4arps0tc3nd6a2h4mrcqs3s25q9"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "6133557230955725481389239902218528631191449852472731824970586592796037891965field",
+          "value": "{\n  program_id: nested_return_paths.aleo,\n  function_name: e0,\n  arguments: [\n    3u8\n  ]\n}"
+        }
+      ],
+      "tpk": "789770717831599564714991648052354773986823660818291815634627404001583047552group",
+      "tcm": "3538186387192713931437096468271593375872372449929395252153783611737422176848field",
+      "scm": "5370469273829144508805751149315482906871503310645405798391545449408782233446field"
+    }
+  ],
+  "global_state_root": "sr1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gk0xu"
+}
+
+verified: true
+status: accepted
+{
+  "transitions": [
+    {
+      "id": "au165x9rua6phg4jwnle6ug7rkxv7zl6c2xeaewesacwh5r7cymmvqqzw6js5",
+      "program": "nested_return_paths.aleo",
+      "function": "e0",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "6986852940506929766453280415988154807630764317482908711196349699131072162585field",
+          "value": "ciphertext1qyqq82jzz07wml676pkcjpp08kpqyma4muykv0kcpjrdjg2sgv57syqt83wfh"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "4294888546991319609861660179641287047860537784379193227999967962035624343730field",
+          "value": "{\n  program_id: nested_return_paths.aleo,\n  function_name: e0,\n  arguments: [\n    4u8\n  ]\n}"
+        }
+      ],
+      "tpk": "5952795787764365175631435069357791302207629273539828280345443715753054971477group",
+      "tcm": "7947766659612909099428440412871153087460691790132971187418681901962586218076field",
+      "scm": "8402791789650230243439273125135948166805419080767512282002011924421589369294field"
+    }
+  ],
+  "global_state_root": "sr1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gk0xu"
+}
+
+verified: true
+status: accepted
+{
+  "transitions": [
+    {
+      "id": "au12e3c0qxf0ztsawg7c3g5k55sgjlux68wc6x7md4wwm9x5gq4e5gs3qs776",
+      "program": "nested_return_paths.aleo",
+      "function": "e0",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "3533793103118548859697364869373806241622700310728753931572365060479624823853field",
+          "value": "ciphertext1qyqw32fkc8ygxr9fs4fd8dxvphqvtwp5ae4mglmnmqagcyhq03x76zc8y5tkp"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "5364605219866618692421597150300445344833578701898891130114623967387836752343field",
+          "value": "{\n  program_id: nested_return_paths.aleo,\n  function_name: e0,\n  arguments: [\n    9u8\n  ]\n}"
+        }
+      ],
+      "tpk": "6527257167077508422769309985710523910551131679836441819273716201245319891576group",
+      "tcm": "2072380093746050452738981941945240189374772087353102944113142543696873837631field",
+      "scm": "5191519089734994901353087432730123346109361254981295911320042636660264707102field"
+    }
+  ],
+  "global_state_root": "sr1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gk0xu"
+}
+

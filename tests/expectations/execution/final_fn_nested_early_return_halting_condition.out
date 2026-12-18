@@ -1,0 +1,124 @@
+program nested_return_halt.aleo;
+
+mapping m:
+    key as u8.public;
+    value as u8.public;
+
+function e0:
+    input r0 as u8.private;
+    async e0 r0 into r1;
+    output r1 as nested_return_halt.aleo/e0.future;
+
+finalize e0:
+    input r0 as u8.public;
+    is.neq r0 0u8 into r1;
+    branch.eq r1 false to end_then_0_0;
+    div 10u8 r0 into r2;
+    gt r2 2u8 into r3;
+    branch.eq r3 false to end_then_1_2;
+    set 7u8 into m[r0];
+    branch.eq true true to end_otherwise_1_3;
+    position end_then_1_2;
+    set r0 into m[1u8];
+    set r0 into m[2u8];
+    set r0 into m[r0];
+    position end_otherwise_1_3;
+    branch.eq true true to end_otherwise_0_1;
+    position end_then_0_0;
+    set r0 into m[1u8];
+    set r0 into m[2u8];
+    set r0 into m[r0];
+    position end_otherwise_0_1;
+
+constructor:
+    assert.eq edition 0u16;
+verified: true
+status: accepted
+{
+  "transitions": [
+    {
+      "id": "au15atywzfysyq5uyckldr7xqdkja6eye342rv6uwatdvl3sajnevgslyjj7z",
+      "program": "nested_return_halt.aleo",
+      "function": "e0",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "1640728786479430202340085692533810812871566727274503583078151941812384193980field",
+          "value": "ciphertext1qyqqk843raxd5aj2qrh54s59dqx8l7lha2jvd5hk4uq5s2wjrtr4yysde4jx5"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "6898833172359092560082163898429775527847191969485528754028365123650565860724field",
+          "value": "{\n  program_id: nested_return_halt.aleo,\n  function_name: e0,\n  arguments: [\n    0u8\n  ]\n}"
+        }
+      ],
+      "tpk": "59517101639069244690218806718172759817774084448733030979634609300207556343group",
+      "tcm": "3439287105411081472002244584104526469221102650797619533190690523741340896533field",
+      "scm": "1816974850713937437026517823493448391070390307098007095178907976258948759676field"
+    }
+  ],
+  "global_state_root": "sr1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gk0xu"
+}
+
+verified: true
+status: accepted
+{
+  "transitions": [
+    {
+      "id": "au108d6mcm6g7zsgfz6rzle9wza3t224l3k5pu2pln8a3t6jej9lugq9kk3ec",
+      "program": "nested_return_halt.aleo",
+      "function": "e0",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "944570791821094908867716908229995494184907703962124852097031684664307725786field",
+          "value": "ciphertext1qyq0qxq9825u3y9mcag0u3n0uzqcslj0sla4yglelp9z0fngcjdvkrsccp6ej"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "4240848640976040579786473369873230316075539214654389601394201251035113834460field",
+          "value": "{\n  program_id: nested_return_halt.aleo,\n  function_name: e0,\n  arguments: [\n    4u8\n  ]\n}"
+        }
+      ],
+      "tpk": "2753374030312161871450361392031928722826287503339781494984117079966387459367group",
+      "tcm": "6809153655920260121602585521825097414660559397692049432875352307494719388413field",
+      "scm": "7473951525490561254990631822515526281415762788185587230110351869701223720015field"
+    }
+  ],
+  "global_state_root": "sr1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gk0xu"
+}
+
+verified: true
+status: accepted
+{
+  "transitions": [
+    {
+      "id": "au19c2ykgenq902tstqn4tn93haek8hfd99x4pk8pr90fshcjvq0v8sglccrj",
+      "program": "nested_return_halt.aleo",
+      "function": "e0",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "5888548344989907870042626522705255360901775097058865909099551272337253461613field",
+          "value": "ciphertext1qyqp5fm56alx2t5ke5x6ru9uc5u3aesd5x7dlz2q9cvmdkugvlh7xpq6w4edf"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "7421045076053917106956125254602196167265609198434627121675121317093539849591field",
+          "value": "{\n  program_id: nested_return_halt.aleo,\n  function_name: e0,\n  arguments: [\n    2u8\n  ]\n}"
+        }
+      ],
+      "tpk": "789770717831599564714991648052354773986823660818291815634627404001583047552group",
+      "tcm": "3538186387192713931437096468271593375872372449929395252153783611737422176848field",
+      "scm": "5370469273829144508805751149315482906871503310645405798391545449408782233446field"
+    }
+  ],
+  "global_state_root": "sr1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gk0xu"
+}
+

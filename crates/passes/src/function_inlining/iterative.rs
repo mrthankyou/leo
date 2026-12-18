@@ -122,6 +122,9 @@ impl TransformVisitor<'_> {
                     return out;
                 }
                 Statement::Conditional(conditional) if conditional_contains_return(&conditional) => {
+                    let (hoisted, conditional) = self.collapse_nested_conditionals(conditional);
+                    out.extend(hoisted);
+
                     // Control may not rejoin after a conditional that returns, so each branch
                     // takes over the rest of the block.
                     let rest: Vec<Statement> = iter.collect();
@@ -170,6 +173,66 @@ impl TransformVisitor<'_> {
             continuation,
         ));
         out
+    }
+
+    /// Rewrites `if a { …; if b { body } }` into `…; let c = a && b; if c { body }`, repeatedly,
+    /// when neither conditional has an `else` and the statements before the inner one cannot
+    /// halt. Weaving copies the rest of the block into both branches of every conditional that
+    /// contains a `return`, so each level of such nesting adds another copy; collapsed, the
+    /// nest costs one.
+    ///
+    /// Hoisting is sound because the hoisted statements and the inner condition cannot halt,
+    /// so evaluating them when `a` is false has no effect, and post-SSA their names are unique.
+    fn collapse_nested_conditionals(
+        &mut self,
+        mut outer: ConditionalStatement,
+    ) -> (Vec<Statement>, ConditionalStatement) {
+        let mut hoisted = Vec::new();
+        loop {
+            let collapsible =
+                !has_else(&outer)
+                    && match outer.then.statements.split_last() {
+                        Some((Statement::Conditional(inner), before)) => !has_else(inner)
+                            && cannot_halt(&inner.condition)
+                            && before.iter().all(
+                                |statement| matches!(statement, Statement::Definition(def) if cannot_halt(&def.value)),
+                            ),
+                        _ => false,
+                    };
+            if !collapsible {
+                return (hoisted, outer);
+            }
+
+            let mut statements = std::mem::take(&mut outer.then.statements);
+            let Some(Statement::Conditional(inner)) = statements.pop() else {
+                unreachable!("checked above");
+            };
+            hoisted.extend(statements);
+
+            let both = BinaryExpression {
+                op: BinaryOperation::And,
+                left: outer.condition,
+                right: inner.condition,
+                span: Default::default(),
+                id: self.state.node_builder.next_id(),
+            };
+            self.state.type_table.insert(both.id, Type::BOOLEAN);
+            let place = Identifier {
+                name: self.state.assigner.unique_symbol("cond", "$"),
+                span: Default::default(),
+                id: self.state.node_builder.next_id(),
+            };
+            self.state.type_table.insert(place.id, Type::BOOLEAN);
+            hoisted.push(self.state.assigner.simple_definition(place, both.into(), self.state.node_builder.next_id()));
+
+            outer = ConditionalStatement {
+                condition: Path::from(place).to_local().into(),
+                then: inner.then,
+                otherwise: None,
+                span: outer.span,
+                id: outer.id,
+            };
+        }
     }
 
     /// Materializes one return site: the binding of the returned value, then the caller's
@@ -311,6 +374,31 @@ fn defs_of(statement: &Statement) -> Vec<Symbol> {
             defs
         }
         _ => Vec::new(),
+    }
+}
+
+/// Returns `true` if the conditional has a non-empty `else` branch.
+fn has_else(conditional: &ConditionalStatement) -> bool {
+    match conditional.otherwise.as_deref() {
+        None => false,
+        Some(Statement::Block(block)) => !block.statements.is_empty(),
+        Some(_) => true,
+    }
+}
+
+/// Returns `true` if evaluating the expression can never halt execution: it reads only
+/// variables and literals, through comparisons and boolean or bitwise logic.
+fn cannot_halt(expression: &Expression) -> bool {
+    match expression {
+        Expression::Literal(_) | Expression::Path(_) => true,
+        Expression::Unary(unary) => unary.op == UnaryOperation::Not && cannot_halt(&unary.receiver),
+        Expression::Binary(binary) => {
+            use BinaryOperation::*;
+            matches!(binary.op, Eq | Neq | Lt | Lte | Gt | Gte | And | Or | Nand | Nor | Xor | BitwiseAnd | BitwiseOr)
+                && cannot_halt(&binary.left)
+                && cannot_halt(&binary.right)
+        }
+        _ => false,
     }
 }
 
