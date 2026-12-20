@@ -1389,7 +1389,11 @@ impl AstVisitor for TypeCheckingVisitor<'_> {
             };
             self.assert_and_return_type(fully_inferred_type, expected, input.span())
         } else {
-            self.assert_and_return_type(func.output_type, expected, input.span())
+            match expected {
+                // Like any other expression, a call returning `T` may be used where `T?` is expected.
+                Some(expected) if func.output_type.can_coerce_to(expected) => func.output_type,
+                _ => self.assert_and_return_type(func.output_type, expected, input.span()),
+            }
         };
 
         // Check number of function arguments.

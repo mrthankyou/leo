@@ -1,0 +1,79 @@
+program test.aleo;
+
+struct Optional__3aph2JMPtnA:
+    is_some as boolean;
+    val as u8;
+
+struct Optional__6wU7KHJhSvv:
+    is_some as boolean;
+    val as address;
+
+closure o:
+    input r0 as u8;
+    is.eq r0 0u8 into r1;
+    not r1 into r2;
+    ternary r1 0u8 r0 into r3;
+    cast r2 r3 into r4 as Optional__3aph2JMPtnA;
+    output r4 as Optional__3aph2JMPtnA;
+
+closure h:
+    input r0 as u8;
+    assert.eq true true;
+    output r0 as u8;
+
+function main:
+    input r0 as u8.private;
+    input r1 as boolean.private;
+    call o r0 into r2;
+    call h r0 into r3;
+    cast true r3 into r4 as Optional__3aph2JMPtnA;
+    assert.eq r4.is_some true;
+    assert.eq r4.val r0;
+    add r0 1u8 into r5;
+    call h r5 into r6;
+    ternary r1 r0 r6 into r7;
+    cast true r7 into r8 as Optional__3aph2JMPtnA;
+    assert.eq r8.is_some true;
+    add r0 1u8 into r9;
+    ternary r1 r0 r9 into r10;
+    assert.eq r8.val r10;
+    call h r0 into r11;
+    cast true r0 into r12 as Optional__3aph2JMPtnA;
+    cast true r11 into r13 as Optional__3aph2JMPtnA;
+    cast r12 r13 into r14 as [Optional__3aph2JMPtnA; 2u32];
+    assert.eq r14[1u32].is_some true;
+    assert.eq r14[1u32].val r0;
+    call h r0 into r15;
+    cast true r15 into r16 as Optional__3aph2JMPtnA;
+    ternary r16.is_some r16.val 100u8 into r17;
+    assert.eq r17 r0;
+    cast true self.caller into r18 as Optional__6wU7KHJhSvv;
+    assert.eq r18.is_some true;
+    assert.eq r18.val self.caller;
+    call o r0 into r19;
+    ternary r19.is_some r19.val 9u8 into r20;
+    cast true r20 into r21 as Optional__3aph2JMPtnA;
+    assert.eq r21.is_some true;
+    is.eq r0 0u8 into r22;
+    ternary r22 9u8 r0 into r23;
+    assert.eq r21.val r23;
+    ternary r1 1u8 2u8 into r24;
+    ternary r2.is_some r2.val r24 into r25;
+    cast true r25 into r26 as Optional__3aph2JMPtnA;
+    assert.eq r26.is_some true;
+    ternary r22 r24 r0 into r27;
+    assert.eq r26.val r27;
+    assert.eq r4.is_some true;
+    add r4.val r17 into r28;
+    assert.eq r21.is_some true;
+    add r28 r21.val into r29;
+    assert.eq r26.is_some true;
+    add r29 r26.val into r30;
+    output r30 as u8.private;
+
+constructor:
+    assert.eq edition 0u16;
+status: success
+output: 12u8
+status: success
+output: 11u8
