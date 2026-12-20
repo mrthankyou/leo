@@ -1,0 +1,18 @@
+program test.aleo;
+
+record R:
+    owner as address.private;
+    k as u8.private;
+
+function main:
+    input r0 as u8.private;
+    cast aleo1rhgdu77hgyqd3xjj8ucu3jj9r2krwz6mnzyd80gncr5fxcwlh5rsvzp9px 1u8 into r1 as R.record;
+    cast r1 into r2 as dynamic.record;
+    get.record.dynamic r2.k into r3 as u8;
+    add r3 r0 into r4;
+    output r4 as u8.private;
+
+constructor:
+    assert.eq edition 0u16;
+status: success
+output: 4u8

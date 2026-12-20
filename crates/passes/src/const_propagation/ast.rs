@@ -373,7 +373,7 @@ impl AstReconstructor for ConstPropagationVisitor<'_> {
             if let Some(cast_value) = value.cast(input.type_.kind()) {
                 let expr = self.value_to_expression(&cast_value, span, id).expect(VALUE_ERROR);
                 return (expr, Some(cast_value));
-            } else {
+            } else if Value::evaluates_cast_to(input.type_.kind()) {
                 self.emit_err(static_analyzer::compile_time_cast(value, input.type_.kind(), span));
             }
         }

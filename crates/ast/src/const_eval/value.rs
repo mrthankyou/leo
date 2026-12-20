@@ -539,8 +539,22 @@ impl Value {
         Some(value)
     }
 
+    /// Whether [`Value::cast`] can evaluate a cast to `ty`. For other types, such as
+    /// `dyn record`, it returns `None` even though the cast may succeed.
+    pub fn evaluates_cast_to(ty: &TypeKind) -> bool {
+        Self::cast_literal_type(ty).is_some()
+    }
+
     pub fn cast(&self, ty: &TypeKind) -> Option<Self> {
-        let literal_ty = match ty {
+        let literal_ty = Self::cast_literal_type(ty)?;
+
+        let literal: &SvmLiteral = self.try_as_ref()?;
+
+        Some(literal.cast(literal_ty).ok()?.into())
+    }
+
+    fn cast_literal_type(ty: &TypeKind) -> Option<LiteralType> {
+        Some(match ty {
             TypeKind::Address => LiteralType::Address,
             TypeKind::Boolean => LiteralType::Boolean,
             TypeKind::Field => LiteralType::Field,
@@ -559,11 +573,7 @@ impl Value {
             TypeKind::Signature => LiteralType::Signature,
             TypeKind::String => LiteralType::String,
             _ => return None,
-        };
-
-        let literal: &SvmLiteral = self.try_as_ref()?;
-
-        Some(literal.cast(literal_ty).ok()?.into())
+        })
     }
 
     pub fn cast_lossy(&self, ty: &LiteralType) -> Option<Self> {

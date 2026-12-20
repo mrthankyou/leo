@@ -1,0 +1,7 @@
+[ESAZ0374008] Error: compile-time cast `300u16 as u8` would fail
+   ╭─[ compiler-test:5:20 ]
+   │
+ 5 │         return b + A as u8;
+   │ 
+   │ Help: The constant `300u16` does not fit into `u8`. Choose a value within the target type's range, or pick a wider target type.
+───╯
