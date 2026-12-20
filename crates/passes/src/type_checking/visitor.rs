@@ -457,12 +457,17 @@ impl TypeCheckingVisitor<'_> {
                 let [opt, fallback] = arguments else { panic!("number of arguments is already checked") };
 
                 if let Some(expected) = expected {
-                    // Both arguments are typed based on the expected type
+                    // The optional is typed based on the expected type. The fallback must match the
+                    // optional's inner type, which can differ: `T` may be used where `T?` is expected.
                     let opt_ty = self.visit_expression(
                         opt,
                         &Some(TypeKind::Optional(OptionalType { inner: Box::new(expected.clone()) })),
                     );
-                    let fallback_ty = self.visit_expression(fallback, &Some(expected.clone()));
+                    let fallback_expected = match &opt_ty {
+                        TypeKind::Optional(OptionalType { inner }) => *inner.clone(),
+                        _ => expected.clone(),
+                    };
+                    let fallback_ty = self.visit_expression(fallback, &Some(fallback_expected));
                     vec![(opt_ty, opt), (fallback_ty, fallback)]
                 } else {
                     // Infer type from the optional argument
