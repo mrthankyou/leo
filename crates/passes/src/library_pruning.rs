@@ -26,8 +26,9 @@
 
 use crate::{CompilerState, Pass};
 
-use leo_ast::{Ast, Library, Location, Stub};
+use leo_ast::{Ast, Library, Location, Program, Stub};
 use leo_errors::Result;
+use leo_span::Symbol;
 
 use indexmap::IndexSet;
 
@@ -50,13 +51,26 @@ impl Pass for LibraryPruning {
             return Ok(());
         }
 
+        // Libraries that are kept whole. Their functions stay, so whatever they call must stay too.
+        let Ast::Program(program) = &state.ast else { unreachable!("checked above") };
+        let kept_whole: IndexSet<Symbol> = program
+            .stubs
+            .values()
+            .filter_map(|stub| match stub {
+                Stub::FromLibrary { library, .. } if is_kept_whole(program, library) => Some(library),
+                _ => None,
+            })
+            .flat_map(|library| std::iter::once(library.name).chain(library.modules.values().map(|m| m.unit_name)))
+            .collect();
+
         // Reachability via a single multi-source traversal from every non-library function. Every
         // non-library function is a root, not just entry points, so a library function called from
-        // any imported program survives even when the caller is itself unreachable.
+        // any imported program survives even when the caller is itself unreachable. Functions of
+        // libraries kept whole are roots too.
         let mut reachable: IndexSet<Location> = IndexSet::new();
         let mut queue: Vec<Location> = Vec::new();
         for node in state.call_graph.nodes() {
-            if !state.symbol_table.is_library(node.program) {
+            if !state.symbol_table.is_library(node.program) || kept_whole.contains(&node.program) {
                 queue.extend(state.call_graph.neighbors(node).cloned());
             }
         }
@@ -68,19 +82,22 @@ impl Pass for LibraryPruning {
 
         let Ast::Program(program) = &mut state.ast else { unreachable!("checked above") };
         for stub in program.stubs.values_mut() {
-            if let Stub::FromLibrary { library, .. } = stub {
-                // A standalone ABI has no executable roots. Its interface types only need declarations.
-                if !program.program_scopes.is_empty()
-                    && (!library.consts.is_empty() || library.modules.values().any(|m| !m.consts.is_empty()))
-                {
-                    continue;
-                }
+            if let Stub::FromLibrary { library, .. } = stub
+                && !kept_whole.contains(&library.name)
+            {
                 prune_library(library, &reachable);
             }
         }
 
         Ok(())
     }
+}
+
+/// Whether `library` is left unpruned: it declares a constant, in a program build.
+/// A standalone ABI has no executable roots. Its interface types only need declarations.
+fn is_kept_whole(program: &Program, library: &Library) -> bool {
+    !program.program_scopes.is_empty()
+        && (!library.consts.is_empty() || library.modules.values().any(|m| !m.consts.is_empty()))
 }
 
 /// Removes functions not in `reachable` from `library` and its submodules. Structs, consts, and
