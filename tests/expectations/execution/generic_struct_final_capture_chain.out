@@ -1,0 +1,130 @@
+program capture_base.aleo;
+
+struct W__JmxiUQgvvo6:
+    xs as [u8; 1u32];
+    a as u8;
+
+mapping m:
+    key as u8.public;
+    value as u8.public;
+
+function store:
+    input r0 as u8.private;
+    cast r0 into r1 as [u8; 1u32];
+    cast r1 r0 into r2 as W__JmxiUQgvvo6;
+    async store r2 into r3;
+    output r3 as capture_base.aleo/store.future;
+
+finalize store:
+    input r0 as W__JmxiUQgvvo6.public;
+    set r0.a into m[0u8];
+
+constructor:
+    assert.eq edition 0u16;
+// --- Next Program --- //
+import capture_base.aleo;
+program capture_mid.aleo;
+
+function relay:
+    input r0 as u8.private;
+    call capture_base.aleo/store r0 into r1;
+    async relay r1 into r2;
+    output r2 as capture_mid.aleo/relay.future;
+
+finalize relay:
+    input r0 as capture_base.aleo/store.future;
+    await r0;
+
+constructor:
+    assert.eq edition 0u16;
+// --- Next Program --- //
+import capture_base.aleo;
+import capture_mid.aleo;
+program capture_top.aleo;
+
+function main:
+    input r0 as u8.private;
+    call capture_mid.aleo/relay r0 into r1;
+    async main r1 into r2;
+    output r2 as capture_top.aleo/main.future;
+
+finalize main:
+    input r0 as capture_mid.aleo/relay.future;
+    await r0;
+
+constructor:
+    assert.eq edition 0u16;
+verified: true
+status: accepted
+{
+  "transitions": [
+    {
+      "id": "au1p2u3p7nvsnvpyvx3mqk9jeqwsv8lm82l5uxnuulvld82v6hs0vxswgk86y",
+      "program": "capture_base.aleo",
+      "function": "store",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "7141327113385385882016462226593140355963113866912991225306451328421653154137field",
+          "value": "ciphertext1qyq2ak73kzzlrgtdm8qthzyg9e93nky8yktfgs4e0p969hnhd322vzs4t3wdk"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "3792796915941457910970294856578774164088356247303663597981760424103963745463field",
+          "value": "{\n  program_id: capture_base.aleo,\n  function_name: store,\n  arguments: [\n    {\n  xs: [\n    3u8\n  ],\n  a: 3u8\n}\n  ]\n}"
+        }
+      ],
+      "tpk": "7697971232215399586987642094099190703681191185951791819306571379227986074846group",
+      "tcm": "3418346557668696800697522709938187770042009435836363802371409140053212664001field",
+      "scm": "1997702352948000682430751134501718279712593127268367634894693837134949943807field"
+    },
+    {
+      "id": "au1pspvrksk3ys2dw7rcq9s0teftuy76zv3q8z45jcd4cd0qe50z59qh5cp7d",
+      "program": "capture_mid.aleo",
+      "function": "relay",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "4163678901501231656647033093146237634359009636619934855149903035818783255221field",
+          "value": "ciphertext1qyqpg682jnjk5h4j5kp8x9sd5dnnn6mj3ytsrwa48rkl9742h6rjsqcgz7u5t"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "7419559116969072145298109841604004458175796995257385145441019557730058498377field",
+          "value": "{\n  program_id: capture_mid.aleo,\n  function_name: relay,\n  arguments: [\n    {\n      program_id: capture_base.aleo,\n      function_name: store,\n      arguments: [\n        {\n  xs: [\n    3u8\n  ],\n  a: 3u8\n}\n      ]\n    }\n  \n  ]\n}"
+        }
+      ],
+      "tpk": "1576722633449405215021335939021184634166253033762676498895660978510008895150group",
+      "tcm": "2147097213893801033728472955306843659212057153430652954385387176788878373428field",
+      "scm": "1997702352948000682430751134501718279712593127268367634894693837134949943807field"
+    },
+    {
+      "id": "au13d5la2p2gwmpt5xqu4pqwakdapcrpkpwam2jzhm5shceee6qqy8q24swrg",
+      "program": "capture_top.aleo",
+      "function": "main",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "4317922966879622454456971789123196278864221181143923106392233273622788270129field",
+          "value": "ciphertext1qyqdgm9f34qjq50zhy2q2rf3k8pvwlk9wnwjulud9ezaknv5ss4kjyg8jcc3e"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "2965565644890386298506000394910679869922564924836214326037626735383161479408field",
+          "value": "{\n  program_id: capture_top.aleo,\n  function_name: main,\n  arguments: [\n    {\n      program_id: capture_mid.aleo,\n      function_name: relay,\n      arguments: [\n        {\n          program_id: capture_base.aleo,\n          function_name: store,\n          arguments: [\n            {\n  xs: [\n    3u8\n  ],\n  a: 3u8\n}\n          ]\n        }\n      \n      ]\n    }\n  \n  ]\n}"
+        }
+      ],
+      "tpk": "122887085144589466194608084622297988057517719602516453272891967735353586859group",
+      "tcm": "973953190823757283889392448041256992459991806676069221767657541273328081387field",
+      "scm": "1997702352948000682430751134501718279712593127268367634894693837134949943807field"
+    }
+  ],
+  "global_state_root": "sr1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gk0xu"
+}
+

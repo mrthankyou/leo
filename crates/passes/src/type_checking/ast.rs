@@ -15,7 +15,7 @@
 // along with the Leo library. If not, see <https://www.gnu.org/licenses/>.
 
 use super::*;
-use crate::{BlockToFunctionRewriter, VariableType};
+use crate::{BlockToFunctionRewriter, Replacer, VariableType};
 
 use leo_ast::{
     TypeKind::{Future, Tuple},
@@ -210,9 +210,9 @@ impl TypeCheckingVisitor<'_> {
         // Check that the type of `inner` in `inner.name` is a composite.
         match ty {
             TypeKind::Err => TypeKind::Err,
-            TypeKind::Composite(ref composite) => {
+            TypeKind::Composite(ref instance) => {
                 // Retrieve the composite definition associated with `identifier`.
-                let Some(composite) = self.lookup_composite(composite.path.expect_global_location()) else {
+                let Some(composite) = self.lookup_composite(instance.path.expect_global_location()) else {
                     self.emit_err(crate::errors::type_checker::undefined_type(ty, input.inner.span()));
                     return TypeKind::Err;
                 };
@@ -220,9 +220,11 @@ impl TypeCheckingVisitor<'_> {
                 match composite.members.iter().find(|member| member.name() == input.name.name) {
                     // Case where `input.name` is a member of the composite.
                     Some(Member { type_, .. }) => {
+                        let member_type =
+                            self.instantiate_member_type(&composite, &instance.const_arguments, type_.kind());
                         // Check that the type of `input.name` is the same as `expected`.
-                        self.maybe_assert_type(type_.kind(), expected, input.span());
-                        type_.kind().clone()
+                        self.maybe_assert_type(&member_type, expected, input.span());
+                        member_type
                     }
                     // Case where `input.name` is not a member of the composite.
                     None => {
@@ -268,6 +270,35 @@ impl TypeCheckingVisitor<'_> {
                 TypeKind::Err
             }
         }
+    }
+
+    /// Returns the type of a member of `composite` when instantiated with `const_arguments`.
+    ///
+    /// For `struct W::[N: u32] { xs: [u8; N] }`, the type of `w.xs` is `[u8; 3]` if `w` is a `W::[3]`.
+    /// `N` means nothing outside of `W`, so it must not leak into the types of other variables.
+    fn instantiate_member_type(
+        &self,
+        composite: &Composite,
+        const_arguments: &[Expression],
+        member_type: &TypeKind,
+    ) -> TypeKind {
+        // A wrong number of arguments has already been reported.
+        if const_arguments.is_empty() || composite.const_parameters.len() != const_arguments.len() {
+            return member_type.clone();
+        }
+
+        let arguments: HashMap<Symbol, &Expression> =
+            composite.const_parameters.iter().map(|param| param.identifier.name).zip(const_arguments).collect();
+
+        // A global path like `limits::N` can share its last identifier with a const parameter.
+        let replace = |expr: &Expression| match expr {
+            Expression::Path(path) if path.is_local() => {
+                arguments.get(&path.identifier().name).copied().unwrap_or(expr).clone()
+            }
+            _ => expr.clone(),
+        };
+
+        Replacer::new(replace, true /* refresh IDs */, self.state).reconstruct_type(member_type.clone()).0
     }
 
     pub fn visit_tuple_access_general(
@@ -452,6 +483,17 @@ impl AstVisitor for TypeCheckingVisitor<'_> {
             // This handles erroring out on all non-structs
             self.emit_err(crate::errors::type_checker::unexpected_const_args(input, input.path.span));
         }
+    }
+
+    fn visit_future_type(&mut self, input: &FutureType) {
+        // The input types of a `Final` belong to the program that produced it. They can name items that
+        // the current program can't see, such as a struct of a program it only imports indirectly.
+        let current_unit = self.scope_state.unit_name;
+        if let Some(location) = input.location() {
+            self.scope_state.unit_name = Some(location.program);
+        }
+        input.inputs().iter().for_each(|input| self.visit_type(input));
+        self.scope_state.unit_name = current_unit;
     }
 
     /* Expressions */

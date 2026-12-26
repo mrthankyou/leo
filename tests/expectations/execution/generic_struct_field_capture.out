@@ -1,0 +1,72 @@
+program field_capture.aleo;
+
+struct W__A4j0VBgSUyr:
+    xs as [u8; 2u32];
+
+struct W__in91XkQP6f:
+    xs as [u8; 3u32];
+
+struct Outer__7IZ7kRdreCo:
+    inner as W__A4j0VBgSUyr;
+
+mapping m:
+    key as u8.public;
+    value as u8.public;
+
+function main:
+    input r0 as W__in91XkQP6f.private;
+    input r1 as Outer__7IZ7kRdreCo.private;
+    async main r0.xs r1.inner r1.inner.xs into r2;
+    output r2 as field_capture.aleo/main.future;
+
+finalize main:
+    input r0 as [u8; 3u32].public;
+    input r1 as W__A4j0VBgSUyr.public;
+    input r2 as [u8; 2u32].public;
+    set r0[2u32] into m[0u8];
+    set r1.xs[0u32] into m[1u8];
+    set r2[1u32] into m[2u8];
+    get m[0u8] into r3;
+    assert.eq r3 5u8;
+    get m[1u8] into r4;
+    assert.eq r4 6u8;
+    get m[2u8] into r5;
+    assert.eq r5 7u8;
+
+constructor:
+    assert.eq edition 0u16;
+verified: true
+status: accepted
+{
+  "transitions": [
+    {
+      "id": "au1num7devk58d8exj7spkh5ugctfj8226zt08net0gkk8nfg34kq9srt9sty",
+      "program": "field_capture.aleo",
+      "function": "main",
+      "inputs": [
+        {
+          "type": "private",
+          "id": "2775516721697546492471694130776549956839342801871645393488340844924468664277field",
+          "value": "ciphertext1qyqtjhh88eppjlk3x35sunewdlazu78dgc9cm0u24tl9wet98xy7gzc870l6w"
+        },
+        {
+          "type": "private",
+          "id": "5849746771101806304933187059456377840805490723821892546294981806159827066515field",
+          "value": "ciphertext1qgqtyclehc99q56dym759xqz5wkyvxgu4983tv00mv8gaa32vv9d2r2qjs5lzsp54e0xrwr2efn9zchd5hz9c5kdmg4dcauggkxspgt2pcu5y329"
+        }
+      ],
+      "outputs": [
+        {
+          "type": "future",
+          "id": "1870722167653416634902912702678896498172804654441765093047292114993570907264field",
+          "value": "{\n  program_id: field_capture.aleo,\n  function_name: main,\n  arguments: [\n    [\n  3u8,\n  4u8,\n  5u8\n],\n    {\n  xs: [\n    6u8,\n    7u8\n  ]\n},\n    [\n  6u8,\n  7u8\n]\n  ]\n}"
+        }
+      ],
+      "tpk": "59517101639069244690218806718172759817774084448733030979634609300207556343group",
+      "tcm": "3439287105411081472002244584104526469221102650797619533190690523741340896533field",
+      "scm": "1816974850713937437026517823493448391070390307098007095178907976258948759676field"
+    }
+  ],
+  "global_state_root": "sr1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gk0xu"
+}
+

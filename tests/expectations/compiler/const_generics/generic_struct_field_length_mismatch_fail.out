@@ -1,0 +1,7 @@
+[ETYC0372117] Error: expected type `[u8; 4]`, but type `[u8; 3]` was found
+   ╭─[ compiler-test:8:26 ]
+   │
+ 8 │         let v: [u8; 4] = w.xs;
+   │ 
+   │ Help: Change the expression to produce type `[u8; 4]`.
+───╯
