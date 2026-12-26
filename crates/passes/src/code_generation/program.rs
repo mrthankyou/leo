@@ -32,10 +32,10 @@ use leo_ast::{
     UpgradeVariant,
     Variant,
 };
-use leo_span::{Symbol, sym};
+use leo_span::{Span, Symbol, sym};
 
 use indexmap::IndexMap;
-use snarkvm::prelude::{MainnetV0, TestnetV0};
+use snarkvm::prelude::{MainnetV0, Network, TestnetV0};
 
 impl<'a> CodeGeneratingVisitor<'a> {
     pub fn visit_program(&mut self, input: &'a Program) -> AleoProgram {
@@ -394,23 +394,11 @@ impl<'a> CodeGeneratingVisitor<'a> {
             statements.insert(0, AleoStmt::AssertEq(AleoExpr::Bool(true), AleoExpr::Bool(true)));
         }
 
-        // Check the write command limit for finalize blocks.
+        // Check the command limits for finalize blocks.
         // FinalFn calls are always inlined into the combined Finalize body checked below,
         // so checking them individually would only produce redundant duplicate errors.
         if matches!(function.variant, Variant::Finalize) {
-            let max_writes = match self.state.network {
-                NetworkName::MainnetV0 => MainnetV0::LATEST_MAX_WRITES(),
-                NetworkName::TestnetV0 => TestnetV0::LATEST_MAX_WRITES(),
-            };
-            let write_count =
-                statements.iter().filter(|s| matches!(s, AleoStmt::Set(..) | AleoStmt::Remove(..))).count();
-            if write_count > max_writes as usize {
-                self.state.handler.emit_err(compiler_error_fns::too_many_write_commands(
-                    write_count,
-                    max_writes,
-                    function.span,
-                ));
-            }
+            self.check_command_limits(&statements, function.span);
         }
 
         match function.variant {
@@ -509,16 +497,8 @@ impl<'a> CodeGeneratingVisitor<'a> {
             }
         };
 
-        // Check the write command limit first, giving a precise diagnostic.
-        let max_writes = match self.state.network {
-            NetworkName::MainnetV0 => MainnetV0::LATEST_MAX_WRITES(),
-            NetworkName::TestnetV0 => TestnetV0::LATEST_MAX_WRITES(),
-        };
-        let write_count =
-            constructor.statements.iter().filter(|s| matches!(s, AleoStmt::Set(..) | AleoStmt::Remove(..))).count();
-        if write_count > max_writes as usize {
-            self.state.handler.emit_err(compiler_error_fns::too_many_write_commands(write_count, max_writes, span));
-        } else {
+        // Check the command limits first, giving a precise diagnostic.
+        if self.check_command_limits(&constructor.statements, span) {
             // Validate with snarkVM. Any violation not already caught above is a compiler bug.
             if let Err(e) = match self.state.network {
                 NetworkName::MainnetV0 => check_snarkvm_constructor::<MainnetV0>(&constructor),
@@ -530,6 +510,43 @@ impl<'a> CodeGeneratingVisitor<'a> {
 
         // Return the constructor string.
         constructor
+    }
+
+    /// Reports each of snarkVM's per-body command limits that `statements` exceeds.
+    /// Returns whether the body is within all of them.
+    ///
+    /// The peephole pass never removes these commands, so the counts here are final.
+    fn check_command_limits(&self, statements: &[AleoStmt], span: Span) -> bool {
+        let (max_writes, max_positions, max_calls) = match self.state.network {
+            NetworkName::MainnetV0 => {
+                (MainnetV0::LATEST_MAX_WRITES() as usize, MainnetV0::MAX_POSITIONS, MainnetV0::MAX_CALLS)
+            }
+            NetworkName::TestnetV0 => {
+                (TestnetV0::LATEST_MAX_WRITES() as usize, TestnetV0::MAX_POSITIONS, TestnetV0::MAX_CALLS)
+            }
+        };
+
+        let (mut writes, mut positions, mut calls) = (0, 0, 0);
+        for statement in statements {
+            match statement {
+                AleoStmt::Set(..) | AleoStmt::Remove(..) => writes += 1,
+                AleoStmt::Position(..) => positions += 1,
+                AleoStmt::Call(..) => calls += 1,
+                _ => {}
+            }
+        }
+
+        if writes > max_writes {
+            self.state.handler.emit_err(compiler_error_fns::too_many_write_commands(writes, max_writes, span));
+        }
+        if positions > max_positions {
+            self.state.handler.emit_err(compiler_error_fns::too_many_positions(positions, max_positions, span));
+        }
+        if calls > max_calls {
+            self.state.handler.emit_err(compiler_error_fns::too_many_view_calls(calls, max_calls, span));
+        }
+
+        writes <= max_writes && positions <= max_positions && calls <= max_calls
     }
 
     fn visit_mapping(&mut self, mapping: &'a Mapping) -> AleoMapping {

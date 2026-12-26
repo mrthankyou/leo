@@ -1,0 +1,11 @@
+[ECMP0376016] Error: this block contains 260 branch positions, but the maximum allowed is 255
+    ╭─[ compiler-test:7:5 ]
+    │
+  7 │ ╭─▶     @custom
+    ┆ ┆   
+ 14 │ ├─▶     }
+    │ │           
+    │ ╰─────────── here
+    │     
+    │     Help: Each `if` adds up to two branch positions, counted after loops are unrolled and `final fn`s are inlined. Reduce the number of `if`s in this block.
+────╯
