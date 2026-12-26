@@ -19,6 +19,7 @@ use indexmap::{IndexMap, IndexSet};
 use itertools::Itertools;
 use leo_ast::{
     AstReconstructor,
+    AstVisitor,
     CallExpression,
     Composite,
     CompositeExpression,
@@ -34,6 +35,7 @@ use leo_ast::{
     ProgramScope,
     Statement,
     UnitReconstructor,
+    UnitVisitor,
 };
 use leo_span::Symbol;
 
@@ -58,6 +60,8 @@ pub struct MonomorphizationVisitor<'a> {
     pub unresolved_composite_exprs: Vec<CompositeExpression>,
     /// A vector of all the composite type instantiations of const generic composites that have not been resolved.
     pub unresolved_composite_types: Vec<CompositeType>,
+    /// The generic composites that the remaining generic functions still name.
+    pub templates_in_use: IndexSet<Location>,
     /// Original template names referenced by root library interfaces in this iteration.
     pub legacy_interface_structs: IndexSet<Location>,
     /// Whether the current prototype belongs to the root of a library.
@@ -65,6 +69,51 @@ pub struct MonomorphizationVisitor<'a> {
     /// Have we actually modified the program at all?
     pub changed: bool,
 }
+
+/// Collects the composites that are named with const arguments.
+#[derive(Default)]
+struct TemplateCollector {
+    found: IndexSet<Location>,
+    /// The composites in `found` whose members have not been visited yet.
+    pending: Vec<Location>,
+}
+
+impl TemplateCollector {
+    fn add(&mut self, location: &Location) {
+        if self.found.insert(location.clone()) {
+            self.pending.push(location.clone());
+        }
+    }
+}
+
+impl AstVisitor for TemplateCollector {
+    type AdditionalInput = ();
+    type Output = ();
+
+    fn visit_composite_type(&mut self, input: &CompositeType) {
+        if !input.const_arguments.is_empty() {
+            self.add(input.path.expect_global_location());
+        }
+        input.const_arguments.iter().for_each(|argument| self.visit_expression(argument, &()));
+    }
+
+    fn visit_composite_init(&mut self, input: &CompositeExpression, _additional: &()) {
+        if !input.const_arguments.is_empty() {
+            self.add(input.path.expect_global_location());
+        }
+        input.const_arguments.iter().for_each(|argument| self.visit_expression(argument, &()));
+        input
+            .members
+            .iter()
+            .filter_map(|member| member.expression.as_ref())
+            .for_each(|expression| self.visit_expression(expression, &()));
+        if let Some(base) = &input.base {
+            self.visit_expression(base, &());
+        }
+    }
+}
+
+impl UnitVisitor for TemplateCollector {}
 
 impl MonomorphizationVisitor<'_> {
     /// Monomorphizes a generic composite by substituting const parameters with concrete arguments and caching result.
@@ -172,6 +221,56 @@ impl MonomorphizationVisitor<'_> {
         }
     }
 
+    /// Finds the generic composites that the generic functions among `functions` name.
+    ///
+    /// A generic function stays until every call to it is specialized, which can take several runs of
+    /// this pass. Type checking runs in between, and rejects its body if a composite it names is gone.
+    pub(super) fn templates_named_by<'f>(&self, functions: impl Iterator<Item = &'f Function>) -> IndexSet<Location> {
+        let mut collector = TemplateCollector::default();
+        functions
+            .filter(|function| !function.const_parameters.is_empty())
+            .for_each(|function| collector.visit_function(function));
+
+        // The members of those composites can name other generic composites.
+        while let Some(location) = collector.pending.pop() {
+            if let Some(composite) = self.reconstructed_composites.get(&location) {
+                composite.members.iter().for_each(|member| collector.visit_type(member.type_.kind()));
+            }
+        }
+
+        collector.found
+    }
+
+    /// Drops the generic functions of imported programs that nothing calls, if they name a generic
+    /// composite at the root of a program.
+    ///
+    /// They would never be specialized, so that composite would have to stay for good, and would end up
+    /// in the imported program's bytecode. The program's own compilation doesn't emit it.
+    pub(super) fn drop_uncalled_users_of_root_templates(&mut self, uncalled: &IndexSet<Location>) {
+        for location in uncalled {
+            let Some(function) = self.reconstructed_functions.get(location) else { continue };
+            let names_root_template = self
+                .templates_named_by(std::iter::once(function))
+                .iter()
+                .any(|template| template.path.len() == 1 && !self.state.symbol_table.is_library(template.program));
+            if names_root_template {
+                self.reconstructed_functions.shift_remove(location);
+                self.changed = true;
+            }
+        }
+    }
+
+    /// The composites to keep at the root of `program`: the concrete ones, and the generic ones that
+    /// are still in use. Any other generic composite has been replaced by its specializations.
+    pub(super) fn root_composites(&self, program: Symbol) -> Vec<(Symbol, Composite)> {
+        items_at_path(&self.reconstructed_composites, program, &[])
+            .filter(|(name, composite)| {
+                composite.const_parameters.is_empty()
+                    || self.templates_in_use.contains(&Location::new(program, vec![*name]))
+            })
+            .collect()
+    }
+
     /// Assembles a `Module` from the already-populated `reconstructed_*` maps.
     /// `input.unit_name` is used (not `self.program`) because a nested `reconstruct_program`
     /// call on a `Stub::FromLeo` dependency may have moved `self.program` off the module's own
@@ -196,11 +295,7 @@ impl MonomorphizationVisitor<'_> {
 
     /// Assembles a single ProgramScope for a FromLeo stub from `reconstructed_*`.
     fn assemble_from_leo_scope(&mut self, program_name: Symbol, input: ProgramScope) -> ProgramScope {
-        // Exclude generic composites that have been monomorphized — only their concrete
-        // specializations should appear in the output.
-        let composites = items_at_path(&self.reconstructed_composites, program_name, &[])
-            .filter(|(_, c)| c.const_parameters.is_empty())
-            .collect();
+        let composites = self.root_composites(program_name);
 
         // Entry-point functions must appear before finalize functions so the type checker
         // can populate `async_function_callers` before visiting finalizers.

@@ -19,6 +19,8 @@ use crate::common::{items_at_path, program_composites, program_functions, stub_c
 use leo_ast::{AstReconstructor, Library, Program, ProgramScope, Statement, Stub, UnitReconstructor, Variant};
 use leo_span::sym;
 
+use indexmap::IndexSet;
+
 impl UnitReconstructor for MonomorphizationVisitor<'_> {
     fn reconstruct_library(&mut self, input: Library) -> Library {
         // Unreached library functions are dropped: code generation skips library stubs
@@ -71,11 +73,7 @@ impl UnitReconstructor for MonomorphizationVisitor<'_> {
         ProgramScope {
             program_id: input.program_id,
             parents: input.parents.into_iter().map(|(s, t)| (s, self.reconstruct_type(t).0)).collect(),
-            // Exclude generic composites that have been monomorphized — only their concrete
-            // specializations should appear in the output.
-            composites: items_at_path(&self.reconstructed_composites, self.program, &[])
-                .filter(|(_, c)| c.const_parameters.is_empty())
-                .collect(),
+            composites: self.root_composites(self.program),
             mappings,
             storage_variables,
             functions,
@@ -173,8 +171,13 @@ impl UnitReconstructor for MonomorphizationVisitor<'_> {
 
         // External items not reached by the DFS are carried through unchanged so stubs can
         // pick them up; current-program leftovers are dead code and intentionally dropped.
+        let mut uncalled = IndexSet::new();
         for (loc, f) in std::mem::take(&mut self.function_map) {
-            if loc.program != self.program {
+            if loc.program == self.program {
+                // Run the passes again, so that errors they found in the dropped function are not reported.
+                self.changed = true;
+            } else {
+                uncalled.insert(loc.clone());
                 self.reconstructed_functions.entry(loc).or_insert(f);
             }
         }
@@ -232,6 +235,8 @@ impl UnitReconstructor for MonomorphizationVisitor<'_> {
             let is_still_called = self.unresolved_calls.iter().any(|c| c.function.expect_global_location() == l);
             !is_monomorphized || is_still_called
         });
+        self.drop_uncalled_users_of_root_templates(&uncalled);
+        self.templates_in_use = self.templates_named_by(self.reconstructed_functions.values());
 
         // Type checking depends on stubs coming out in the original insertion order, so
         // snapshot the keys before partitioning.

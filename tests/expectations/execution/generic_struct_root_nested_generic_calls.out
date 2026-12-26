@@ -1,0 +1,22 @@
+program nested_root.aleo;
+
+struct Pair__7Bzmsk8pljM:
+    x as u32;
+
+struct Wrap__14HOQUlgxug:
+    pair as Pair__7Bzmsk8pljM;
+    xs as [u32; 2u32];
+
+function main:
+    cast 2u32 into r0 as Pair__7Bzmsk8pljM;
+    cast 2u32 2u32 into r1 as [u32; 2u32];
+    mul r0.x 100u32 into r2;
+    mul r1[0u32] 1000u32 into r3;
+    add r2 r3 into r4;
+    add 22u32 r4 into r5;
+    output r5 as u32.private;
+
+constructor:
+    assert.eq edition 0u16;
+status: success
+output: 2222u32

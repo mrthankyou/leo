@@ -1,0 +1,22 @@
+program nested_root_base.aleo;
+
+struct Pair__7Bzmsk8pljM:
+    x as u32;
+
+function get:
+    output 4u32 as u32.private;
+
+constructor:
+    assert.eq edition 0u16;
+// --- Next Program --- //
+import nested_root_base.aleo;
+program nested_root_top.aleo;
+
+function main:
+    call nested_root_base.aleo/get into r0;
+    output r0 as u32.private;
+
+constructor:
+    assert.eq edition 0u16;
+status: success
+output: 4u32
