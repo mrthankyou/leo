@@ -115,6 +115,7 @@ impl Pass for Monomorphization {
             unresolved_calls: Vec::new(),
             unresolved_composite_exprs: Vec::new(),
             unresolved_composite_types: Vec::new(),
+            templates_in_use: indexmap::IndexSet::new(),
             changed: false,
         };
 
