@@ -72,6 +72,26 @@ pub(crate) fn repeat_count_not_evaluated(span: Span) -> Formatted {
         .with_help("Repeat counts must be `const` expressions. Replace the count with a literal or a `const` value.")
 }
 
+pub(crate) fn too_many_positions(actual: impl Display, max: impl Display, span: Span) -> Formatted {
+    Formatted::error(
+        CODE_PREFIX,
+        CODE_MASK + 16,
+        format!("this block contains {actual} branch positions, but the maximum allowed is {max}"),
+        span,
+    )
+    .with_help("Each `if` adds up to two branch positions, counted after loops are unrolled and `final fn`s are inlined. Reduce the number of `if`s in this block.")
+}
+
+pub(crate) fn too_many_view_calls(actual: impl Display, max: impl Display, span: Span) -> Formatted {
+    Formatted::error(
+        CODE_PREFIX,
+        CODE_MASK + 17,
+        format!("this block contains {actual} `view fn` calls, but the maximum allowed is {max}"),
+        span,
+    )
+    .with_help(format!("Reduce the number of `view fn` calls in this block to at most {max}, counted after loops are unrolled and `final fn`s are inlined."))
+}
+
 pub(crate) fn too_many_write_commands(actual: impl Display, max: impl Display, span: Span) -> Formatted {
     Formatted::error(
         CODE_PREFIX,

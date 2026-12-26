@@ -1,0 +1,85 @@
+program test.aleo;
+
+mapping m:
+    key as u32.public;
+    value as u32.public;
+
+view count:
+    input r0 as u32.public;
+    get.or_use m[r0] 0u32 into r1;
+    output r1 as u32.public;
+
+function main:
+    input r0 as u32.private;
+    async main r0 into r1;
+    output r1 as test.aleo/main.future;
+
+finalize main:
+    input r0 as u32.public;
+    call count 0u32 into r1;
+    call count 1u32 into r2;
+    add r1 r2 into r3;
+    call count 2u32 into r4;
+    add r3 r4 into r5;
+    call count 3u32 into r6;
+    add r5 r6 into r7;
+    call count 4u32 into r8;
+    add r7 r8 into r9;
+    call count 5u32 into r10;
+    add r9 r10 into r11;
+    call count 6u32 into r12;
+    add r11 r12 into r13;
+    call count 7u32 into r14;
+    add r13 r14 into r15;
+    call count 8u32 into r16;
+    add r15 r16 into r17;
+    call count 9u32 into r18;
+    add r17 r18 into r19;
+    call count 10u32 into r20;
+    add r19 r20 into r21;
+    call count 11u32 into r22;
+    add r21 r22 into r23;
+    call count 12u32 into r24;
+    add r23 r24 into r25;
+    call count 13u32 into r26;
+    add r25 r26 into r27;
+    call count 14u32 into r28;
+    add r27 r28 into r29;
+    call count 15u32 into r30;
+    add r29 r30 into r31;
+    call count 16u32 into r32;
+    add r31 r32 into r33;
+    call count 17u32 into r34;
+    add r33 r34 into r35;
+    call count 18u32 into r36;
+    add r35 r36 into r37;
+    call count 19u32 into r38;
+    add r37 r38 into r39;
+    call count 20u32 into r40;
+    add r39 r40 into r41;
+    call count 21u32 into r42;
+    add r41 r42 into r43;
+    call count 22u32 into r44;
+    add r43 r44 into r45;
+    call count 23u32 into r46;
+    add r45 r46 into r47;
+    call count 24u32 into r48;
+    add r47 r48 into r49;
+    call count 25u32 into r50;
+    add r49 r50 into r51;
+    call count 26u32 into r52;
+    add r51 r52 into r53;
+    call count 27u32 into r54;
+    add r53 r54 into r55;
+    call count 28u32 into r56;
+    add r55 r56 into r57;
+    call count 29u32 into r58;
+    add r57 r58 into r59;
+    call count 30u32 into r60;
+    add r59 r60 into r61;
+    call count 31u32 into r62;
+    add r61 r62 into r63;
+    set r63 into m[r0];
+
+constructor:
+    assert.eq edition 0u16;

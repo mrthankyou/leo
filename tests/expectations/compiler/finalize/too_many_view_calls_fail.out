@@ -1,0 +1,11 @@
+[ECMP0376017] Error: this block contains 33 `view fn` calls, but the maximum allowed is 32
+    ╭─[ compiler-test:6:22 ]
+    │
+  6 │ ╭─▶         return final {
+    ┆ ┆   
+ 12 │ ├─▶         };
+    │ │                
+    │ ╰──────────────── here
+    │     
+    │     Help: Reduce the number of `view fn` calls in this block to at most 32, counted after loops are unrolled and `final fn`s are inlined.
+────╯
